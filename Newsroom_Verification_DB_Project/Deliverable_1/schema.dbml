@@ -1,0 +1,78 @@
+// Relational Schema for Newsroom Media Verification System
+// Paste directly into https://dbdiagram.io/d
+
+Table Source {
+  SourceID int [pk, increment]
+  SourceName nvarchar(100) [not null]
+  SourceType nvarchar(20) [not null, note: 'Reporter, Agency, or Public']
+  ContactPhone nvarchar(25) [null, note: 'NULL when IsAnonymous = 1']
+  IsAnonymous bit [not null, default: 0]
+}
+
+Table Editor {
+  EditorID int [pk, increment]
+  FullName nvarchar(100) [not null]
+  Email nvarchar(120) [not null, unique]
+  Role nvarchar(30) [not null, note: 'Verification Editor or Senior Editor']
+}
+
+Table MediaItem {
+  ItemID int [pk, increment]
+  Title nvarchar(150) [not null]
+  MediaType nvarchar(15) [not null, note: 'Video, Photo, or Audio']
+  Priority nvarchar(15) [not null, note: 'Normal or Breaking']
+  ReceivedAt datetime2 [not null]
+  CaptureLocation nvarchar(100) [null]
+  CredentialStatus nvarchar(15) [not null, note: 'Valid, Edited, Invalid, or None']
+  VerificationStatus nvarchar(25) [not null, default: 'Pending']
+  DecisionTime datetime2 [null]
+  SourceID int [not null]
+  DecidedByEditorID int [null]
+}
+
+Table AICheck {
+  ItemID int [not null]
+  ServiceName nvarchar(50) [not null, note: 'Partial key from weak entity']
+  FakeScore decimal(5,2) [not null, note: '0.00 to 100.00']
+  CheckedAt datetime2 [not null]
+
+  indexes {
+    (ItemID, ServiceName) [pk]
+  }
+}
+
+Table Investigation {
+  InvestigationID int [pk, increment]
+  ItemID int [not null, unique, note: '1:1 total participation on Investigation']
+  AssignedEditorID int [not null]
+  OpenedAt datetime2 [not null]
+  ClosedAt datetime2 [null]
+  StepsSummary nvarchar(400) [not null]
+  EvidenceNotes nvarchar(400) [null]
+}
+
+Table Platform {
+  PlatformID int [pk, increment]
+  PlatformName nvarchar(60) [not null, unique]
+  PlatformURL nvarchar(200) [not null]
+}
+
+Table Publication {
+  ItemID int [not null]
+  PlatformID int [not null]
+  PublishedAt datetime2 [not null]
+  CaveatNote nvarchar(250) [null]
+  IsWithdrawn bit [not null, default: 0]
+
+  indexes {
+    (ItemID, PlatformID) [pk]
+  }
+}
+
+Ref: MediaItem.SourceID > Source.SourceID
+Ref: MediaItem.DecidedByEditorID > Editor.EditorID
+Ref: AICheck.ItemID > MediaItem.ItemID [delete: cascade]
+Ref: Investigation.ItemID - MediaItem.ItemID
+Ref: Investigation.AssignedEditorID > Editor.EditorID
+Ref: Publication.ItemID > MediaItem.ItemID
+Ref: Publication.PlatformID > Platform.PlatformID
