@@ -1,7 +1,7 @@
 # MS SQL Server connection settings and helper
 import pyodbc
 
-DEFAULT_SERVER = r".\SQLEXPRESS"
+DEFAULT_SERVER = r"localhost\SQLEXPRESS"
 DEFAULT_DATABASE = "NewsroomVerificationDB"
 USE_WINDOWS_AUTH = True
 

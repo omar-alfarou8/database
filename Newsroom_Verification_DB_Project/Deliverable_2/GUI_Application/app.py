@@ -67,7 +67,7 @@ class VerificationApp:
         server_box = ttk.Combobox(
             bar,
             textvariable=self.server_var,
-            values=[r".\SQLEXPRESS", "localhost", r"(localdb)\MSSQLLocalDB"],
+            values=[r"localhost\SQLEXPRESS", r".\SQLEXPRESS", "localhost", r"(localdb)\MSSQLLocalDB"],
             width=22,
         )
         server_box.pack(side="left", padx=(0, 8))
