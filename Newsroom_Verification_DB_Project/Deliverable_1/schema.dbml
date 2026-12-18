@@ -21,11 +21,11 @@ Table MediaItem {
   Title nvarchar(150) [not null]
   MediaType nvarchar(15) [not null, note: 'Video, Photo, or Audio']
   Priority nvarchar(15) [not null, note: 'Normal or Breaking']
-  ReceivedAt datetime2 [not null]
+  ReceivedAt datetime [not null]
   CaptureLocation nvarchar(100) [null]
   CredentialStatus nvarchar(15) [not null, note: 'Valid, Edited, Invalid, or None']
   VerificationStatus nvarchar(25) [not null, default: 'Pending']
-  DecisionTime datetime2 [null]
+  DecisionTime datetime [null]
   SourceID int [not null]
   DecidedByEditorID int [null]
 }
@@ -34,7 +34,7 @@ Table AICheck {
   ItemID int [not null]
   ServiceName nvarchar(50) [not null, note: 'Partial key from weak entity']
   FakeScore decimal(5,2) [not null, note: '0.00 to 100.00']
-  CheckedAt datetime2 [not null]
+  CheckedAt datetime [not null]
 
   indexes {
     (ItemID, ServiceName) [pk]
@@ -67,7 +67,7 @@ Table Platform {
 Table Publication {
   ItemID int [not null]
   PlatformID int [not null]
-  PublishedAt datetime2 [not null]
+  PublishedAt datetime [not null]
   CaveatNote nvarchar(250) [null]
   IsWithdrawn bit [not null, default: 0]
 
