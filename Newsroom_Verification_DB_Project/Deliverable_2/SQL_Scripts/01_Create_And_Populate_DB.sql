@@ -1,5 +1,5 @@
 -- Newsroom Media Verification System
--- MS SQL Server (T-SQL) Creation and Sample Data Script
+
 
 CREATE DATABASE NewsroomVerificationDB;
 GO
