@@ -45,10 +45,17 @@ Table Investigation {
   InvestigationID int [pk, increment]
   ItemID int [not null, unique, note: '1:1 total participation on Investigation']
   AssignedEditorID int [not null]
-  OpenedAt datetime2 [not null]
-  ClosedAt datetime2 [null]
+  OpenedAt datetime [not null]
+  ClosedAt datetime [null]
   StepsSummary nvarchar(400) [not null]
-  EvidenceNotes nvarchar(400) [null]
+}
+
+Table Evidence {
+  EvidenceID int [pk, increment]
+  InvestigationID int [not null]
+  EvidenceType nvarchar(40) [not null, note: 'Map Check, Reverse Search, Source Call, or Metadata Check']
+  Description nvarchar(300) [not null]
+  AttachedAt datetime [not null]
 }
 
 Table Platform {
@@ -74,5 +81,6 @@ Ref: MediaItem.DecidedByEditorID > Editor.EditorID
 Ref: AICheck.ItemID > MediaItem.ItemID [delete: cascade]
 Ref: Investigation.ItemID - MediaItem.ItemID
 Ref: Investigation.AssignedEditorID > Editor.EditorID
+Ref: Evidence.InvestigationID > Investigation.InvestigationID [delete: cascade]
 Ref: Publication.ItemID > MediaItem.ItemID
 Ref: Publication.PlatformID > Platform.PlatformID

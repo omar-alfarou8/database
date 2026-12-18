@@ -106,20 +106,22 @@ AND NOT EXISTS (
 
 -- PART C: MULTI-TABLE JOIN QUERIES (MORE THAN 2 RELATIONS)
 
--- Q7 (4 tables): Full investigation log with source details and assigned lead editor.
+-- Q7 (5 tables): Full investigation log with source, lead editor, and evidence count.
 SELECT
     i.InvestigationID,
     m.Title,
     m.Priority,
     s.SourceName,
-    s.SourceType,
     e.FullName AS LeadEditor,
     m.VerificationStatus,
-    i.StepsSummary
+    COUNT(ev.EvidenceID) AS EvidenceCount
 FROM Investigation i
 INNER JOIN MediaItem m ON i.ItemID = m.ItemID
 INNER JOIN Source s ON m.SourceID = s.SourceID
 INNER JOIN Editor e ON i.AssignedEditorID = e.EditorID
+LEFT JOIN Evidence ev ON i.InvestigationID = ev.InvestigationID
+GROUP BY i.InvestigationID, m.Title, m.Priority, s.SourceName,
+         e.FullName, m.VerificationStatus, i.OpenedAt
 ORDER BY i.OpenedAt DESC;
 
 -- Q8 (4 tables): Publication audit showing item, deciding editor, platform, and withdrawal status.

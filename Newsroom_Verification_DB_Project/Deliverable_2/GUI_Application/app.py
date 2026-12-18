@@ -17,6 +17,7 @@ TABLES = [
     "MediaItem",
     "AICheck",
     "Investigation",
+    "Evidence",
     "Platform",
     "Publication",
 ]
@@ -27,6 +28,7 @@ SEARCH_COLUMNS = {
     "MediaItem": "Title",
     "AICheck": "ServiceName",
     "Investigation": "StepsSummary",
+    "Evidence": "Description",
     "Platform": "PlatformName",
     "Publication": "CaveatNote",
 }

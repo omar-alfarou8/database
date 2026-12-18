@@ -74,9 +74,21 @@ CREATE TABLE Investigation (
     OpenedAt         DATETIME NOT NULL,
     ClosedAt         DATETIME NULL,
     StepsSummary     NVARCHAR(400) NOT NULL,
-    EvidenceNotes    NVARCHAR(400) NULL,
     CONSTRAINT FK_Investigation_MediaItem FOREIGN KEY (ItemID) REFERENCES MediaItem(ItemID),
     CONSTRAINT FK_Investigation_Editor FOREIGN KEY (AssignedEditorID) REFERENCES Editor(EditorID)
+);
+
+CREATE TABLE Evidence (
+    EvidenceID      INT IDENTITY(1,1) PRIMARY KEY,
+    InvestigationID INT NOT NULL,
+    EvidenceType    NVARCHAR(40) NOT NULL,
+    Description     NVARCHAR(300) NOT NULL,
+    AttachedAt      DATETIME NOT NULL DEFAULT GETDATE(),
+    CONSTRAINT FK_Evidence_Investigation FOREIGN KEY (InvestigationID)
+        REFERENCES Investigation(InvestigationID) ON DELETE CASCADE,
+    CONSTRAINT CK_Evidence_Type CHECK (
+        EvidenceType IN ('Map Check', 'Reverse Search', 'Source Call', 'Metadata Check')
+    )
 );
 
 CREATE TABLE Platform (
@@ -180,14 +192,28 @@ INSERT INTO AICheck (ItemID, ServiceName, FakeScore, CheckedAt) VALUES
 
 -- Insert Investigations (7 rows)
 -- Editors 1, 2, 3, 4 lead investigations; Editor 5 has none
-INSERT INTO Investigation (ItemID, AssignedEditorID, OpenedAt, ClosedAt, StepsSummary, EvidenceNotes) VALUES
-(5,  3, '2026-12-05 14:13:00', '2026-12-05 14:23:00', 'Called eyewitness, matched smoke plume with local weather radar', 'Video trimmed and brightness adjusted; event confirmed real'),
-(6,  1, '2026-12-06 19:45:00', '2026-12-06 20:50:00', 'Frame-by-frame lip-sync check, contacted official spokesperson', 'Clear audio-lip mismatch and synthetic voice artifacts'),
-(7,  2, '2026-12-07 12:03:00', '2026-12-07 12:17:00', 'Compared voice spectrum with official archive, checked CBE site', 'No rate announcement issued; cloned voice confirmed'),
-(8,  2, '2026-12-08 07:30:00', '2026-12-08 10:00:00', 'Reverse image search and weather history check for Giza', 'Photo originally posted online in 2022 in another city'),
-(9,  1, '2026-12-09 15:10:00', '2026-12-09 17:25:00', 'Checked flight schedules, inspected background signage via zoom', 'Duplicated crowd segments detected in right half of frame'),
-(10, 4, '2026-12-10 21:10:00', '2026-12-11 08:55:00', 'Attempted source callback, checked ambient audio landmarks', 'Low audio quality and no corroborating witnesses found'),
-(12, 3, '2026-12-12 16:08:00', NULL,                  'Comparing overpass signs on Google Earth, waiting for traffic report', 'High disagreement between AI services; manual check ongoing');
+INSERT INTO Investigation (ItemID, AssignedEditorID, OpenedAt, ClosedAt, StepsSummary) VALUES
+(5,  3, '2026-12-05 14:13:00', '2026-12-05 14:23:00', 'Called eyewitness, matched smoke plume with local weather radar'),
+(6,  1, '2026-12-06 19:45:00', '2026-12-06 20:50:00', 'Frame-by-frame lip-sync check, contacted official spokesperson'),
+(7,  2, '2026-12-07 12:03:00', '2026-12-07 12:17:00', 'Compared voice spectrum with official archive, checked CBE site'),
+(8,  2, '2026-12-08 07:30:00', '2026-12-08 10:00:00', 'Reverse image search and weather history check for Giza'),
+(9,  1, '2026-12-09 15:10:00', '2026-12-09 17:25:00', 'Checked flight schedules, inspected background signage via zoom'),
+(10, 4, '2026-12-10 21:10:00', '2026-12-11 08:55:00', 'Attempted source callback, checked ambient audio landmarks'),
+(12, 3, '2026-12-12 16:08:00', NULL,                  'Comparing overpass signs on Google Earth, waiting for traffic report');
+
+-- Insert Evidence (11 rows across the 7 investigations)
+INSERT INTO Evidence (InvestigationID, EvidenceType, Description, AttachedAt) VALUES
+(1, 'Source Call',    'Eyewitness confirmed filming clip and adjusting brightness only', '2026-12-05 14:16:00'),
+(1, 'Map Check',      'Smoke direction matched Port Said coastal wind radar at 14:00',   '2026-12-05 14:20:00'),
+(2, 'Metadata Check', 'Audio-lip mismatch and synthetic voice artifacts at 00:14',       '2026-12-06 20:10:00'),
+(2, 'Source Call',    'Official spokesperson confirmed no such speech took place',       '2026-12-06 20:35:00'),
+(3, 'Metadata Check', 'Voice spectrum showed cloning patterns against archive speech',   '2026-12-07 12:08:00'),
+(3, 'Reverse Search', 'No rate change notice published on Central Bank official site',   '2026-12-07 12:14:00'),
+(4, 'Reverse Search', 'Identical photo found in a 2022 blog post from another city',     '2026-12-08 08:15:00'),
+(4, 'Map Check',      'Street sign in background does not match Giza municipality',      '2026-12-08 09:20:00'),
+(5, 'Metadata Check', 'Duplicated crowd segments visible in right half of video frame',  '2026-12-09 16:10:00'),
+(6, 'Source Call',    'Caller could not confirm exact street name; no other witnesses',  '2026-12-11 08:20:00'),
+(7, 'Map Check',      'Overpass sign matches Ring Road near El-Maadi exit',              '2026-12-12 16:25:00');
 
 -- Insert Publications (15 rows total: 13 live + 2 withdrawn for Item 8 which was later marked Fake)
 INSERT INTO Publication (ItemID, PlatformID, PublishedAt, CaveatNote, IsWithdrawn) VALUES
