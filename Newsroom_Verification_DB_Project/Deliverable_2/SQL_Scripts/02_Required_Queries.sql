@@ -1,6 +1,5 @@
 -- Newsroom Media Verification System
--- 10 Non-Trivial MS SQL Server (T-SQL) Queries
--- Minimum required: 8 queries (2 aggregate, 2 sub-queries, 2 joining >2 relations)
+
 
 USE NewsroomVerificationDB;
 GO
